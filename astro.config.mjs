@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// SITE_URL: đổi thành tên miền thật khi deploy (vd. https://melissahotel.vn)
+// Tên miền chính thức. Có thể ghi đè bằng biến môi trường SITE_URL.
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://example.com',
+  site: process.env.SITE_URL || 'https://melissahotelvungtau.org',
   trailingSlash: 'always',
   build: { format: 'directory' },
 });
