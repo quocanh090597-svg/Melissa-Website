@@ -237,13 +237,15 @@ const str = { ...d.cal, checkIn: d.inquiry.checkIn, checkOut: d.inquiry.checkOut
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
         if (b && !b.disabled) pick(parse(b.dataset.d!));
       });
-      ms.addEventListener('mouseover', (e) => {
-        if (mode !== 'out' || !start) return;
+      // Chỉ xem trước khoảng ngày khi rê chuột thật. Trên điện thoại, chạm cũng phát ra sự kiện "over";
+      // nếu vẽ lại lịch lúc đó thì nút vừa chạm bị thay mất và cú chạm không chọn được ngày.
+      ms.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse' || mode !== 'out' || !start) return;
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
         const h = b && !b.disabled ? parse(b.dataset.d!) : null;
         if (String(h) !== String(hover)) { hover = h; render(false); }
       });
-      ms.addEventListener('mouseleave', () => { if (hover) { hover = null; render(false); } });
+      ms.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hover) { hover = null; render(false); } });
       ms.addEventListener('keydown', onKey);
       pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
     };
