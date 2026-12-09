@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RoomMedia from '../components/RoomMedia.astro';
+import RoomCard from '../components/RoomCard.astro';
+import Inquiry from '../components/Inquiry.astro';
+import hotel from '../data/hotel.json';
+import { allRooms, roomImages, roomAmenities, roomName, roomBeds, type Room } from '../lib/rooms';
+import { t, url, fill, type Lang } from '../i18n';
+interface Props { lang: Lang; room: Room }
+const { lang, room } = Astro.props;
+const d = t(lang);
+const p = d.room;
+const name = roomName(room, d);
+const beds = roomBeds(room, d);
+const imgs = roomImages(room.slug);
+const others = allRooms.filter((r) => r.slug !== room.slug && Math.abs(r.maxGuests - room.maxGuests) <= 2).slice(0, 3);
+const view = room.balconies ? fill(d.common.balconies, { n: room.balconies }) : room.window ? d.common.window : d.common.noWindow;
+---
+<Base lang={lang} page="room" slug={room.slug} title={name} description={fill(p.metaDesc, { room: name, name: d.hotelName, n: room.maxGuests, view: lang === 'vi' || lang === 'es' || lang === 'ru' ? view.toLowerCase() : view, phone: d.phoneDisplay })}>
+  <div class="wrap rd">
+    <nav class="bc" aria-label={p.bcAria}><a href={url(lang, 'home')}>{p.home}</a><span aria-hidden="true">/</span><a href={url(lang, 'rooms')}>{d.common.rooms}</a><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>
+
+    <div class="gal" data-n={Math.min(imgs.length, 5)}>
+      <div class="g-main"><RoomMedia lang={lang} img={imgs[0]} alt={name} ratio="3 / 2" sizes="(min-width: 900px) 60vw, 100vw" eager /></div>
+      {imgs.slice(1, 5).map((im, i) => <div class="g-sm"><RoomMedia lang={lang} img={im} alt={fill(p.photoN, { name, i: i + 2 })} ratio="3 / 2" sizes="(min-width: 900px) 20vw, 60vw" /></div>)}
+      {imgs.length > 1 && <button type="button" class="g-all" data-open-gal>{fill(p.viewAll, { n: imgs.length })}</button>}
+    </div>
+    {imgs.length > 1 && (
+      <dialog class="lb" data-gal-dlg aria-label={fill(p.photosOf, { name })}>
+        <div class="lb-hd"><b>{name}</b><button type="button" class="lb-x" data-close-gal aria-label={p.close}><Icon name="x" size={24} /></button></div>
+        <div class="lb-list">{imgs.map((im, i) => <RoomMedia lang={lang} img={im} alt={fill(p.photoN, { name, i: i + 1 })} ratio="auto" sizes="(min-width: 1000px) 960px, 100vw" />)}</div>
+      </dialog>
+    )}
+
+    <div class="cols">
+      <div class="info">
+        <p class="kicker">{d.home.roomsKicker}</p>
+        <h1>{name}</h1>
+        <ul class="key">
+          <li><Icon name="users" /><div><b>{fill(d.common.maxGuests, { n: room.maxGuests })}</b></div></li>
+          <li><Icon name="bed" /><div><b>{beds ?? p.bedsAsk}</b></div></li>
+          <li><Icon name={room.balconies ? 'sun' : 'window'} /><div><b>{view}</b></div></li>
+        </ul>
+        <section>
+          <h2 class="h3">{p.amenitiesH}</h2>
+          <ul class="am">{roomAmenities(room, d).map((a) => <li><Icon name="check" size={18} />{a}</li>)}</ul>
+        </section>
+        <section class="extra">
+          <h2 class="h3">{p.atHotelH}</h2>
+          <ul class="chips">{hotel.facilities.map((f) => <li>{d.facilityChips[f.id] ?? d.facilities[f.id][0]}</li>)}</ul>
+        </section>
+        <p class="price"><b>{p.priceB}</b> {p.priceText}</p>
+      </div>
+      <aside class="side"><div class="stick"><Inquiry lang={lang} selected={room.slug} id="iq-room" title={p.askThis} /></div></aside>
+    </div>
+
+    {others.length > 0 && (
+      <section class="more">
+        <h2>{p.similar}</h2>
+        <div class="grid">{others.map((r) => <RoomCard room={r} lang={lang} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+<style>
+  .rd{padding-block:20px clamp(56px,8vw,96px)}
+  .bc{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted);margin-bottom:18px}
+  .bc a{text-decoration:none}.bc a:hover{text-decoration:underline}
+  .gal{position:relative;border-radius:18px;overflow:hidden;display:grid;gap:8px}
+  .g-sm{display:none}
+  .gal :global(img),.gal :global(.ph){width:100%;height:100%;object-fit:cover}
+  .g-all{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.95);font:600 14px var(--f-text);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+  @media (min-width:900px){
+    .gal[data-n="5"]{grid-template-columns:2fr 1fr 1fr;grid-template-rows:240px 240px}
+    .gal[data-n="5"] .g-main{grid-row:1/3}
+    .gal[data-n="5"] .g-sm{display:block;min-height:0}
+    .gal[data-n="5"] :global(img){aspect-ratio:auto!important;height:100%!important}
+    .gal[data-n="5"] > div{height:100%;min-height:0;overflow:hidden}
+    .gal[data-n="5"] :global(picture){display:block;height:100%}
+  }
+  .lb{width:min(1000px,100vw);max-width:100vw;max-height:100dvh;height:100dvh;margin:0 auto;padding:0;border:0;background:var(--bg)}
+  .lb::backdrop{background:rgba(10,20,20,.7)}
+  .lb-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .lb-x{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+  .lb-list{display:grid;gap:12px;padding:16px}
+  .lb-list :global(img){width:100%;height:auto;border-radius:12px}
+  .cols{display:grid;gap:36px;margin-top:clamp(24px,4vw,44px)}
+  @media (min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) 420px;gap:56px}.stick{position:sticky;top:calc(var(--header-h) + 16px)}}
+  .info{display:grid;gap:28px;align-content:start}
+  .info h1{font-size:clamp(36px,4.6vw,56px);margin-top:-16px}
+  .info .kicker{margin-bottom:0}
+  .key{list-style:none;margin:0;padding:20px 0;display:grid;gap:14px;border-block:1px solid var(--line)}
+  .key li{display:flex;gap:12px;align-items:center}
+  .key :global(svg){color:var(--sea);flex:none}
+  @media (min-width:600px){.key{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .h3{font-size:26px;margin-bottom:16px}
+  .am{list-style:none;margin:0;padding:0;display:grid;gap:10px 20px;grid-template-columns:minmax(0,1fr)}
+  .am li{display:flex;gap:10px;align-items:flex-start}
+  .am :global(svg){color:var(--sea);flex:none;margin-top:3px}
+  @media (min-width:600px){.am{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .price{padding:16px 18px;border-radius:12px;background:var(--sand);font-size:15px}
+  .more{margin-top:clamp(56px,8vw,96px)}
+  .more h2{margin-bottom:24px}
+  .grid{display:grid;gap:20px}
+  @media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-gal-dlg]');
+  document.querySelector('[data-open-gal]')?.addEventListener('click', () => dlg?.showModal());
+  document.querySelector('[data-close-gal]')?.addEventListener('click', () => dlg?.close());
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

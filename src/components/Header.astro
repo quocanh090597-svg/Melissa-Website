@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import hotel from '../data/hotel.json';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-lockup.png';
+import { LOCALES, LANG_META, t, url, fill, type Lang, type PageKey } from '../i18n';
+interface Props { lang: Lang; page: PageKey; slug?: string }
+const { lang, page, slug } = Astro.props;
+const d = t(lang);
+const path = Astro.url.pathname;
+const home = url(lang, 'home');
+const nav = [
+  { href: url(lang, 'rooms'), label: d.common.rooms },
+  { href: `${home}#tien-ich`, label: d.common.facilities },
+  { href: `${home}#vi-tri`, label: d.common.location },
+  { href: url(lang, 'contact'), label: d.common.contact },
+];
+const target = page === '404' ? 'home' : page;
+const langs = LOCALES.map((l) => ({ l, href: url(l, target, slug), ...LANG_META[l] }));
+---
+<header class="hd" data-hd>
+  <div class="wrap hd-in">
+    <a href={home} class="brand" aria-label={fill(d.common.homeAria, { name: d.hotelName })}>
+      <Image src={logo} alt="Melissa Hotel" height={60} densities={[1,2,3]} class="logo" loading="eager" />
+    </a>
+    <nav class="nav" aria-label={d.common.navMain}>
+      {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="hd-act">
+      <a class="tel" href={hotel.zaloUrl} target="_blank" rel="noopener"><Icon name="phone" size={18} />{d.phoneDisplay}</a>
+      <div class="lang" data-lang-menu>
+        <button type="button" class="lang-btn" aria-expanded="false" aria-controls="lang-list" aria-label={`${d.common.chooseLanguage}: ${LANG_META[lang].native}`} data-lang-btn>
+          <Icon name="globe" size={20} /><span class="lang-code">{LANG_META[lang].short}</span><Icon name="chev" size={16} />
+        </button>
+        <ul class="lang-list" id="lang-list" hidden data-lang-list>
+          {langs.map((x) => (
+            <li><a href={x.href} hreflang={x.html} lang={x.html} aria-current={x.l === lang ? 'true' : undefined}>
+              <span>{x.native}</span>{x.l === lang && <Icon name="check" size={16} />}
+            </a></li>
+          ))}
+        </ul>
+      </div>
+      <a class="btn btn-cta" href={url(lang, 'contact')}>{d.common.ctaShort}</a>
+      <button class="burger" type="button" aria-label={d.common.openMenu} data-open={d.common.openMenu} data-close={d.common.closeMenu} aria-expanded="false" aria-controls="mnav" data-burger><Icon name="menu" size={24} /></button>
+    </div>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <nav class="wrap" aria-label={d.common.navMobile}>
+      {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      <a href={`tel:${hotel.phoneIntl}`}>{fill(d.common.callN, { phone: d.phoneDisplay })}</a>
+    </nav>
+  </div>
+</header>
+<style>
+  .hd{position:sticky;top:0;z-index:50;background:rgba(248,247,244,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+  .hd.scrolled{border-bottom-color:var(--line)}
+  .hd-in{height:var(--header-h);display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;line-height:1;min-width:0}
+  .logo{width:auto;height:46px}
+  @media (max-width:380px){.logo{height:40px}}
+  @media (min-width:900px){.logo{height:60px}}
+  .nav{display:none;gap:28px;margin-left:auto}
+  .nav a{text-decoration:none;font-weight:500;font-size:15px;padding:8px 0;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav a:hover,.nav a[aria-current]{border-bottom-color:var(--violet);color:var(--violet)}
+  .hd-act{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .tel{display:none;align-items:center;gap:8px;font-weight:600;text-decoration:none;white-space:nowrap;margin-right:8px}
+  .hd-act .btn{display:none;white-space:nowrap}
+  .burger{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;border-radius:10px;cursor:pointer;color:var(--ink)}
+
+  .lang{position:relative}
+  .lang-btn{display:flex;align-items:center;gap:4px;height:44px;padding:0 8px;border:1.5px solid transparent;border-radius:999px;background:transparent;color:var(--ink);font:600 14px var(--f-text);cursor:pointer;transition:border-color .2s,background-color .2s}
+  .lang-btn:hover,.lang-btn[aria-expanded=true]{border-color:var(--line);background:#fff}
+  .lang-btn :global(svg:first-child){color:var(--violet)}
+  .lang-btn :global(svg:last-child){color:var(--muted);transition:transform .2s}
+  .lang-btn[aria-expanded=true] :global(svg:last-child){transform:rotate(180deg)}
+  .lang-code{min-width:2ch;text-align:center}
+  .lang-list{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(41,40,58,.14)}
+  .lang-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-size:15px}
+  .lang-list a:hover{background:var(--lavender-2)}
+  .lang-list a[aria-current]{color:var(--violet);font-weight:600}
+
+  .mnav{border-top:1px solid var(--line);background:var(--bg)}
+  .mnav nav{display:flex;flex-direction:column;padding-block:8px 16px}
+  .mnav a{padding:14px 0;font-size:18px;text-decoration:none;border-bottom:1px solid var(--line)}
+  @media (min-width:900px){
+    .nav{display:flex}.burger{display:none}.nav + .hd-act{margin-left:20px}.hd-act .btn{display:inline-flex;margin-left:6px}
+  }
+  @media (min-width:1320px){.tel{display:inline-flex}}
+</style>
+<script>
+  const hd = document.querySelector('[data-hd]');
+  const b = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const m = document.getElementById('mnav');
+  const onScroll = () => hd?.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  b?.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!open));
+    b.setAttribute('aria-label', (open ? b.dataset.open : b.dataset.close) ?? '');
+    if (m) m.hidden = open;
+  });
+  m?.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'A') { m.hidden = true; b?.setAttribute('aria-expanded', 'false'); } });
+
+  // Chọn ngôn ngữ
+  const lm = document.querySelector<HTMLElement>('[data-lang-menu]');
+  const lb = lm?.querySelector<HTMLButtonElement>('[data-lang-btn]');
+  const ll = lm?.querySelector<HTMLElement>('[data-lang-list]');
+  const setLang = (open: boolean, focus = false) => {
+    if (!lb || !ll) return;
+    lb.setAttribute('aria-expanded', String(open)); ll.hidden = !open;
+    if (open && focus) ll.querySelector<HTMLAnchorElement>('a[aria-current]')?.focus();
+  };
+  lb?.addEventListener('click', () => setLang(lb.getAttribute('aria-expanded') !== 'true', true));
+  document.addEventListener('click', (e) => { if (lm && !lm.contains(e.target as Node)) setLang(false); });
+  lm?.addEventListener('keydown', (e) => {
+    const links = [...(ll?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'Escape') { setLang(false); lb?.focus(); }
+    if (e.key === 'ArrowDown' && i > -1) { e.preventDefault(); links[(i + 1) % links.length].focus(); }
+    if (e.key === 'ArrowUp' && i > -1) { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
+  });
+</script>

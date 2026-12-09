@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melissa Hotel – bản demo (máy tính và điện thoại)</title>
+<meta name="claude:search" content="Bản demo website khách sạn Melissa Hotel Vũng Tàu, xem song song giao diện máy tính và điện thoại. Hạng phòng, tiện ích, bãi đỗ xe, vị trí, hỏi phòng qua Zalo, 7 ngôn ngữ.">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root{--bg:#EAE8F5;--ink:#29283A;--muted:#5F5C72;--violet:#5D56A4;--line:#D9D6E8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .bar{height:52px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:#F8F7F4}
+  .bar b{font-weight:600}
+  .bar .path{color:var(--muted);font:13px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar label{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap;cursor:pointer}
+  .bar input{accent-color:var(--violet);width:18px;height:18px}
+  .full{height:34px;display:flex;align-items:center;padding:0 14px;border-radius:999px;background:#29283A;color:#fff;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+  .tabs{display:none;gap:6px}
+  .tabs button{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 13px inherit;color:var(--ink);cursor:pointer}
+  .tabs button[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .stage{height:calc(100% - 52px);display:flex;gap:28px;padding:20px 24px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .col .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .desk{flex:1}
+  .desk .win{border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 4px rgba(41,40,58,.06),0 18px 40px rgba(64,59,114,.14)}
+  .desk .chrome{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#F3F2FA;border-bottom:1px solid var(--line)}
+  .desk .chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .desk .vp{position:relative;overflow:hidden}
+  .desk iframe{position:absolute;left:0;top:0;width:1440px;border:0;transform-origin:0 0;background:#fff}
+  .mob{flex:none}
+  .phone{padding:12px;border-radius:44px;background:#29283A;box-shadow:0 18px 40px rgba(41,40,58,.25)}
+  .phone .vp{position:relative;overflow:hidden;border-radius:32px;background:#fff}
+  .phone iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0;background:#fff}
+  @media (max-width:899px){
+    .tabs{display:flex}.bar .path,.bar label{display:none}
+    .stage{padding:12px;justify-content:center}
+    .stage[data-show=mob] .desk,.stage[data-show=desk] .mob{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Melissa Hotel · demo</b>
+  <span class="path" id="path">/</span>
+  <div class="tabs" role="group" aria-label="Chọn khung xem">
+    <button type="button" data-tab="desk" aria-pressed="false">Máy tính</button>
+    <button type="button" data-tab="mob" aria-pressed="true">Điện thoại</button>
+  </div>
+  <label><input type="checkbox" id="sync" checked> Hai khung cùng chuyển trang</label>
+  <a class="full" id="full" href="index.html">Mở trang đầy đủ để bình luận</a>
+</div>
+<div class="stage" id="stage" data-show="mob">
+  <div class="col desk">
+    <span class="lbl">Máy tính · 1440px</span>
+    <div class="win"><div class="chrome"><i></i><i></i><i></i></div><div class="vp" id="dvp"><iframe id="fd" src="index.html" title="Giao diện máy tính"></iframe></div></div>
+  </div>
+  <div class="col mob">
+    <span class="lbl">Điện thoại · 390px</span>
+    <div class="phone"><div class="vp" id="mvp"><iframe id="fm" src="index.html" title="Giao diện điện thoại"></iframe></div></div>
+  </div>
+</div>
+<script>
+  const fd = document.getElementById('fd'), fm = document.getElementById('fm');
+  const dvp = document.getElementById('dvp'), mvp = document.getElementById('mvp');
+  const stage = document.getElementById('stage'), sync = document.getElementById('sync'), pathEl = document.getElementById('path');
+  const BAR = 52, PAD = 40, LBL = 24, CHROME = 30;
+
+  function layout() {
+    const narrow = innerWidth < 900;
+    const availH = innerHeight - BAR - PAD - LBL;
+    // Điện thoại: khung 390x844, thu nhỏ cho vừa chiều cao
+    const ms = Math.min(1, (availH - 24) / 844, narrow ? (innerWidth - 48) / 390 : 1);
+    mvp.style.width = 390 * ms + 'px'; mvp.style.height = 844 * ms + 'px';
+    fm.style.transform = `scale(${ms})`;
+    // Máy tính: rộng 1440px, thu nhỏ theo chiều ngang còn lại
+    const mobW = narrow ? 0 : 390 * ms + 24 + 28;
+    const dw = Math.max(320, (narrow ? innerWidth - 24 : innerWidth - 48 - mobW));
+    const ds = dw / 1440;
+    const dh = availH - CHROME;
+    dvp.style.width = dw + 'px'; dvp.style.height = dh + 'px';
+    fd.style.transform = `scale(${ds})`; fd.style.height = dh / ds + 'px';
+  }
+  addEventListener('resize', layout); layout();
+  // Mở đúng trang được truyền vào (?p=phong/index.html)
+  const start = new URLSearchParams(location.search).get('p');
+  if (start && /^[\w\-/.]+\.html$/.test(start) && !start.includes('..')) { fd.src = start; fm.src = start; }
+
+  // Đồng bộ chuyển trang giữa hai khung
+  const rel = (f) => { try { const u = new URL(f.contentWindow.location.href); return u.pathname + u.hash; } catch { return null; } };
+  let lock = false;
+  function follow(from, to) {
+    const p = rel(from); if (!p) return;
+    try { pathEl.textContent = from.contentDocument.title; document.getElementById('full').href = from.contentWindow.location.href; } catch {}
+    if (!sync.checked || lock) return;
+    const q = rel(to);
+    if (q && q.split('#')[0] === p.split('#')[0]) return;
+    lock = true; to.contentWindow.location.replace(from.contentWindow.location.href);
+    setTimeout(() => (lock = false), 400);
+  }
+  fd.addEventListener('load', () => follow(fd, fm));
+  fm.addEventListener('load', () => follow(fm, fd));
+
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    stage.dataset.show = b.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    layout();
+  }));
+</script>
+</body>
+</html>

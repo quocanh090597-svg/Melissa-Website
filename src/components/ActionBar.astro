@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import hotel from '../data/hotel.json';
+import { t, url, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<div class="ab" role="region" aria-label={d.common.quickContact}>
+  <a href={`tel:${hotel.phoneIntl}`}><Icon name="phone" />{d.common.call}</a>
+  <a href={hotel.zaloUrl} target="_blank" rel="noopener" class="z"><Icon name="chat" />Zalo</a>
+  <a href={url(lang, 'contact')} class="c">{d.common.ctaShort}</a>
+</div>
+<style>
+  .ab{position:fixed;inset:auto 0 0 0;z-index:60;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+  .ab a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 8px;border-radius:12px;font-weight:600;font-size:15px;line-height:1.15;text-align:center;text-decoration:none;background:var(--sand)}
+  .ab a :global(svg){flex:none}
+  .ab a.z{background:var(--zalo);color:#fff}
+  .ab a.c{background:var(--cta);color:#fff}
+  @media (min-width:900px){.ab{display:none}}
+</style>

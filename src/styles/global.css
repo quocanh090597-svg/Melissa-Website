@@ -1,0 +1,56 @@
+@import './tokens.css';
+/*
+VOICE   friendly, welcoming, quietly elegant; a family seaside hotel, not a palace
+IDEA    the logo's violet and its classic serif, set on warm ivory like a sunlit lobby
+PICTURE real hotel photography carries every section
+COLOUR  ivory 60%, lavender 25%, logo violet #5D56A4 10%, sand 5%
+TYPE    Fraunces (soft serif) for headings, Be Vietnam Pro for everything read or tapped
+*/
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-text);overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-variant-numeric:lining-nums;font-weight:500;font-variation-settings:'SOFT' 50,'WONK' 0;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(40px,6.2vw,76px)}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:clamp(22px,2.2vw,26px)}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:max(5vw,18px)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.lead{font-size:clamp(17px,1.4vw,19px);color:var(--muted);max-width:60ch}
+.kicker{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--violet);margin-bottom:14px}
+.kicker::before{content:'';width:28px;height:2px;border-radius:2px;background:var(--sand-acc)}
+.sea{background:var(--lavender);color:var(--ink)}
+.sea .lead{color:var(--muted)}
+.sea .kicker{color:var(--violet)}
+.sand{background:var(--sand)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid transparent;font:600 15px/1 var(--f-text);text-decoration:none;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,transform .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-cta{background:var(--cta);color:var(--on-cta)}
+.btn-cta:hover{background:var(--cta-hover)}
+.btn-zalo{background:var(--zalo);color:#fff}
+.btn-zalo:hover{background:var(--zalo-hover)}
+.btn-ghost{border-color:currentColor;background:transparent}
+.btn-ghost:hover{background:rgba(127,127,127,.12)}
+.btn-light{background:var(--violet);color:#fff}
+.btn-light:hover{background:var(--violet-deep)}
+.btn-block{width:100%}
+
+/* placeholder for missing photos */
+.ph{position:relative;background:
+  linear-gradient(180deg,#EAE8F5 0,#E2DFF0 55%,#EFE6D8 55.5%,#F3ECE1 100%);
+  display:grid;place-items:end start;overflow:hidden}
+.ph span{margin:14px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.85);font-size:12px;color:var(--muted)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--sand);color:var(--chip-ink)}
+.sea .chips li{background:#fff;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

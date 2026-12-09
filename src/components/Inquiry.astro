@@ -1,0 +1,136 @@
+---
+import Icon from './Icon.astro';
+import DateRange from './DateRange.astro';
+import FancySelect from './FancySelect.astro';
+import hotel from '../data/hotel.json';
+import { allRooms, roomName, roomImages } from '../lib/rooms';
+import { t, fill, LANG_META, DEFAULT_LANG, type Lang } from '../i18n';
+import vi from '../i18n/dict/vi';
+interface Props { selected?: string; title?: string; id?: string; lang: Lang }
+const { lang, selected, title, id = 'hoi-phong' } = Astro.props;
+const d = t(lang);
+const q = d.inquiry;
+// Chuỗi cho script soạn tin nhắn trong trình duyệt
+const msgStrings = {
+  errDates: q.errDates, mHello: q.mHello, mRoom: q.mRoom, mRoomAdvise: q.mRoomAdvise, mIn: q.mIn, mOut: q.mOut,
+  mNights: q.mNights, mGuests: q.mGuests, mKids: q.mKids, mCar: q.mCar, mName: q.mName, mBye: q.mBye,
+  copied: q.copied, copyFail: q.copyFail,
+};
+// Ngoài tiếng Việt: kèm tên phòng tiếng Việt để lễ tân nhận ra ngay
+const optValue = (slug: string) => {
+  const r = allRooms.find((x) => x.slug === slug)!;
+  const n = roomName(r, d);
+  return lang === DEFAULT_LANG ? n : `${n} (${vi.roomNames[slug]})`;
+};
+---
+<form class="iq" data-iq data-hotel={d.hotelName} data-phone={hotel.phoneIntl} data-lang={LANG_META[lang].html} data-vi={lang === DEFAULT_LANG ? '1' : undefined} data-str={JSON.stringify(msgStrings)} novalidate aria-labelledby={`${id}-t`}>
+  <h2 class="iq-t" id={`${id}-t`}>{title ?? q.title}</h2>
+  <p class="iq-sub">{q.sub}</p>
+
+  <FancySelect name="room" label={q.room} closeLabel={d.cal.close} options={[{ value: '', label: q.roomNone, icon: 'chat', selected: !selected }, ...allRooms.map((r) => ({ value: optValue(r.slug), label: roomName(r, d), sub: fill(q.roomOpt, { name: '', n: r.maxGuests }).replace(/[()（）]/g, '').trim(), img: roomImages(r.slug)[0] ?? null, selected: r.slug === selected }))]} />
+  <DateRange lang={lang} />
+  <div class="row">
+    <label class="f"><span>{q.adults}</span><input type="number" name="adults" min="1" max="45" value="2" inputmode="numeric" /></label>
+    <label class="f"><span>{q.kids}</span><input type="number" name="kids" min="0" max="20" value="0" inputmode="numeric" /></label>
+  </div>
+  <label class="f"><span>{q.name} <em>{q.optional}</em></span><input type="text" name="name" autocomplete="name" maxlength="60" /></label>
+  <label class="chk"><input type="checkbox" name="car" /> <span>{q.car}</span></label>
+  <p class="err" role="alert" data-err hidden></p>
+
+  <div class="iq-msg">
+    <label class="f"><span>{q.msgLabel}</span><textarea name="msg" rows="7" readonly data-msg></textarea></label>
+  </div>
+
+  <div class="iq-act">
+    <a class="btn btn-zalo btn-block" href={hotel.zaloUrl} target="_blank" rel="noopener" data-send-zalo><Icon name="chat" />{q.zaloBtn}</a>
+    <div class="row">
+      <a class="btn btn-ghost" href={`sms:${hotel.phoneIntl}`} data-send-sms>{q.sms}</a>
+      <a class="btn btn-cta" href={`tel:${hotel.phoneIntl}`}><Icon name="phone" />{q.callNow}</a>
+    </div>
+    <p class="note" data-note aria-live="polite">{q.note}</p>
+  </div>
+  <p class="legal">{q.legal}</p>
+</form>
+
+<style>
+  .iq{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(20px,3vw,32px);display:grid;gap:14px;color:var(--ink)}
+  .iq-t{font-size:clamp(28px,3vw,34px)}
+  .iq-sub{color:var(--muted);font-size:15px;margin-top:-4px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .f{display:grid;gap:6px}
+  .f span{font-size:14px;font-weight:500}
+  .f em{font-style:normal;font-weight:400;color:var(--muted)}
+  .f input,.f select,.f textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:#fff;font:16px/1.4 var(--f-text);color:var(--ink)}
+  .f textarea{resize:vertical;background:var(--surface-muted);font-size:14px;line-height:1.5}
+  .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px var(--focus-ring)}
+  .f input[aria-invalid=true]{border-color:var(--error)}
+  .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+  .chk input{width:20px;height:20px;accent-color:var(--sea)}
+  .err{color:var(--error);font-size:14px;font-weight:500}
+  .iq-act{display:grid;gap:10px}
+  .iq-act .row .btn{padding:0 12px}
+  .note{font-size:13px;color:var(--muted)}
+  .note.ok{color:var(--success);font-weight:500}
+  .legal{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+  @media (max-width:380px){.iq-act .row{grid-template-columns:1fr}}
+</style>
+
+<script>
+  const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+
+  document.querySelectorAll<HTMLFormElement>('[data-iq]').forEach((form) => {
+    const S = JSON.parse(form.dataset.str!) as Record<string, string>;
+    const isVi = !!form.dataset.vi;
+    const fmt = (v: string) => {
+      if (!v) return '';
+      const [y, m, d] = v.split('-');
+      if (isVi) return `${d}/${m}/${y}`;
+      const date = new Date(Number(y), Number(m) - 1, Number(d));
+      // Kèm dạng số dd/mm/yyyy để lễ tân đọc chắc chắn
+      return `${new Intl.DateTimeFormat(form.dataset.lang, { dateStyle: 'medium' }).format(date)} (${d}/${m}/${y})`;
+    };
+    const $ = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const msgEl = form.querySelector<HTMLTextAreaElement>('[data-msg]')!;
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const note = form.querySelector<HTMLElement>('[data-note]')!;
+    const sms = form.querySelector<HTMLAnchorElement>('[data-send-sms]')!;
+    const zalo = form.querySelector<HTMLAnchorElement>('[data-send-zalo]')!;
+    const phone = form.dataset.phone!;
+
+    const nights = () => {
+      if (!$('in').value || !$('out').value) return 0;
+      return Math.round((Date.parse($('out').value) - Date.parse($('in').value)) / 864e5);
+    };
+    const validate = () => {
+      let m = '';
+      if ($('in').value && $('out').value && nights() < 1) m = S.errDates;
+      $('out').setAttribute('aria-invalid', String(!!m));
+      err.textContent = m; err.hidden = !m;
+      return !m;
+    };
+    const build = () => {
+      const n = nights();
+      const lines = [fill(S.mHello, { hotel: form.dataset.hotel! })];
+      lines.push(fill(S.mRoom, { room: $('room').value || S.mRoomAdvise }));
+      if ($('in').value) lines.push(fill(S.mIn, { d: fmt($('in').value) }));
+      if ($('out').value) lines.push(fill(S.mOut, { d: fmt($('out').value) }) + (n > 0 ? fill(S.mNights, { n }) : ''));
+      const k = Number($('kids').value) || 0;
+      lines.push(fill(S.mGuests, { a: Number($('adults').value) || 1 }) + (k ? fill(S.mKids, { k }) : ''));
+      if ((form.elements.namedItem('car') as HTMLInputElement).checked) lines.push(S.mCar);
+      if ($('name').value.trim()) lines.push(fill(S.mName, { name: $('name').value.trim() }));
+      lines.push(S.mBye);
+      const text = lines.join('\n');
+      msgEl.value = text;
+      sms.href = `sms:${phone}?&body=${encodeURIComponent(text)}`;
+      return text;
+    };
+    form.addEventListener('input', () => { validate(); build(); });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    zalo.addEventListener('click', async () => {
+      const text = build();
+      try { await navigator.clipboard.writeText(text); note.textContent = S.copied; note.classList.add('ok'); }
+      catch { msgEl.focus(); msgEl.select(); note.textContent = S.copyFail; }
+    });
+    build();
+  });
+</script>

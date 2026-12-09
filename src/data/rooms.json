@@ -1,0 +1,10 @@
+[
+  { "slug": "don-tiet-kiem", "name": "Phòng đơn tiết kiệm", "nameEn": "Economy Single Room", "maxGuests": 2, "beds": "Giường 1m6 x 2m", "window": false, "balconies": 0, "fullMirror": false, "price": null },
+  { "slug": "don-cua-so", "name": "Phòng đơn cửa sổ", "nameEn": "Deluxe Single Room with City View", "maxGuests": 2, "beds": "Giường 1m6 x 2m", "window": true, "balconies": 0, "fullMirror": true, "price": null, "featured": true },
+  { "slug": "phong-3-nguoi", "name": "Phòng 3 người", "nameEn": "Triple Room", "maxGuests": 3, "beds": "1 giường đôi + 1 giường đơn", "window": true, "balconies": 0, "fullMirror": true, "price": null },
+  { "slug": "doi-tiet-kiem", "name": "Phòng đôi tiết kiệm", "nameEn": "Economy Double Room", "maxGuests": 4, "beds": "2 giường 1m4 x 2m", "window": false, "balconies": 0, "fullMirror": false, "price": null },
+  { "slug": "doi-cua-so", "name": "Phòng đôi cửa sổ", "nameEn": "Standard Double Room with City View", "maxGuests": 4, "beds": "2 giường 1m6 x 2m", "window": true, "balconies": 0, "fullMirror": false, "price": null },
+  { "slug": "doi-ban-cong", "name": "Phòng đôi ban công", "nameEn": "Double Room with Balcony and City View", "maxGuests": 4, "beds": "2 giường 1m6 x 2m", "window": true, "balconies": 2, "fullMirror": false, "price": null, "featured": true },
+  { "slug": "gia-dinh-cua-so", "name": "Phòng gia đình 3 giường, cửa sổ", "nameEn": "Family Room with Three Beds", "maxGuests": 6, "beds": "2 giường 1m6 + 1 giường 1m4", "window": true, "balconies": 0, "fullMirror": false, "price": null, "featured": true },
+  { "slug": "gia-dinh-ban-cong", "name": "Phòng gia đình 3 giường, ban công", "nameEn": "Family Room with Three Beds, Balcony and City View", "maxGuests": 6, "beds": "2 giường 1m6 + 1 giường 1m4", "window": true, "balconies": 2, "fullMirror": false, "price": null, "featured": true }
+]

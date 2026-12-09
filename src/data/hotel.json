@@ -1,0 +1,92 @@
+{
+  "name": "Melissa Hotel Vũng Tàu",
+  "shortName": "Melissa",
+  "phone": "0968900893",
+  "phoneDisplay": "0968 900 893",
+  "phoneIntl": "+84968900893",
+  "zaloUrl": "https://zalo.me/0968900893",
+  "facebookUrl": "https://www.facebook.com/melissahotel.vungtau",
+  "facebookHandle": "melissahotel.vungtau",
+  "tiktokUrl": "https://www.tiktok.com/@melissa.hotelvungtau",
+  "tiktokHandle": "@melissa.hotelvungtau",
+  "email": "melissahotel.vungtau@gmail.com",
+  "address": "25/1 Thùy Vân, Bãi Sau, Vũng Tàu",
+  "addressConfirmed": true,
+  "mapsUrl": "https://share.google/97ufV3dpzO7H8Oqun",
+  "beachDistance": "50 m",
+  "beachName": "Bãi Sau",
+  "parking": {
+    "capacity": 15,
+    "capacityNote": "ô tô nhỏ",
+    "vehicleSeats": [
+      4,
+      7,
+      16,
+      29,
+      45
+    ]
+  },
+  "facilities": [
+    {
+      "id": "parking"
+    },
+    {
+      "id": "beach"
+    },
+    {
+      "id": "breakfast"
+    },
+    {
+      "id": "driver"
+    },
+    {
+      "id": "elevator"
+    },
+    {
+      "id": "laundry"
+    },
+    {
+      "id": "motorbike"
+    },
+    {
+      "id": "welcome"
+    },
+    {
+      "id": "tour"
+    },
+    {
+      "id": "transfer"
+    }
+  ],
+  "gallery": [
+    {
+      "img": "facade"
+    },
+    {
+      "img": "lobby"
+    },
+    {
+      "img": "reception"
+    },
+    {
+      "img": "lobby-2"
+    },
+    {
+      "img": "balcony"
+    },
+    {
+      "img": "escooter"
+    },
+    {
+      "img": "driver-room"
+    }
+  ],
+  "_note": "Chữ hiển thị (tên tiện ích, chú thích ảnh, tên phòng) nằm trong src/i18n/dict/<ngôn ngữ>.ts",
+  "reviewUrl": "https://www.google.com/search?q=Melissa+Vung+Tau#lrd=0x317565599537a55f:0x6116584dd2e09558,3",
+  "legal": {
+    "entity": "Hộ Kinh Doanh Melissa Vũng Tàu",
+    "representative": "Vũ Minh Phượng",
+    "bankAccount": "7968900893",
+    "bank": "Vietcombank"
+  }
+}

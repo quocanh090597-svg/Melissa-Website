@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Inquiry from '../components/Inquiry.astro';
+import hotel from '../data/hotel.json';
+import { t, fill, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contact;
+---
+<Base lang={lang} page="contact" title={c.title} description={fill(c.metaDesc, { name: d.hotelName, phone: d.phoneDisplay, addr: hotel.address })}>
+  <section class="band top">
+    <div class="wrap lh">
+      <div>
+        <p class="kicker">{c.kicker}</p>
+        <h1>{c.h1}</h1>
+        <p class="lead">{c.lead}</p>
+        <div class="cards">
+          <a class="cd z" href={hotel.zaloUrl} target="_blank" rel="noopener"><Icon name="chat" size={24} /><span><b>{c.zalo}</b>{d.phoneDisplay}</span></a>
+          <a class="cd" href={`tel:${hotel.phoneIntl}`}><Icon name="phone" size={24} /><span><b>{c.call}</b>{d.phoneDisplay}</span></a>
+          <a class="cd" href={`mailto:${hotel.email}`}><Icon name="mail" size={24} /><span><b>{c.email}</b>{hotel.email}</span></a>
+          <a class="cd" href={hotel.facebookUrl} target="_blank" rel="noopener"><Icon name="facebook" size={24} /><span><b>{c.facebook}</b>{hotel.facebookHandle}</span></a>
+          <a class="cd" href={hotel.tiktokUrl} target="_blank" rel="noopener"><Icon name="tiktok" size={24} /><span><b>{c.tiktok}</b>{hotel.tiktokHandle}</span></a>
+          <a class="cd" href={hotel.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={24} /><span><b>{c.directions}</b>{hotel.address}</span></a>
+        </div>
+      </div>
+      <div id="hoi-phong"><Inquiry id="iq-contact" lang={lang} /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .top{padding-top:clamp(32px,5vw,64px)}
+  .lh{display:grid;gap:40px;align-items:start}
+  .lh .lead{margin:16px 0 28px}
+  .cards{display:grid;gap:12px}
+  .cd{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--paper);box-shadow:var(--shadow);text-decoration:none;min-height:64px;transition:transform .2s}
+  .cd:hover{transform:translateY(-2px)}
+  .cd :global(svg){flex:none;color:var(--sea)}
+  .cd span{display:grid;overflow-wrap:anywhere}
+  .cd b{font-size:13px;font-weight:500;color:var(--muted)}
+  .cd.z{background:var(--zalo);color:#fff}.cd.z :global(svg),.cd.z b{color:#fff}
+  @media (min-width:900px){.lh{grid-template-columns:1fr 1.05fr;gap:64px}}
+</style>

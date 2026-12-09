@@ -1,0 +1,21 @@
+/* Melissa Hotel design tokens. Sửa màu, chữ, khoảng cách toàn site tại đây.
+   Màu logo #5D56A4 là cố định, không đổi. */
+:root{
+  /* brand */
+  --violet:#5D56A4; --violet-deep:#403B72; --lavender:#EAE8F5; --lavender-2:#F3F2FA;
+  --ivory:#F8F7F4; --sand-acc:#D8C3A2; --sand-ink:#8A6A3E; --charcoal:#29283A;
+  /* semantic */
+  --bg:var(--ivory); --paper:#ffffff; --ink:var(--charcoal); --muted:#5F5C72; --line:#E6E3EE;
+  --sea:var(--violet-deep); --on-sea:#ffffff; --sand:var(--lavender);
+  --cta:var(--violet); --cta-hover:var(--violet-deep); --on-cta:#fff;
+  --zalo:#0068ff; --zalo-hover:#0054cc;
+  --surface-muted:var(--lavender-2); --focus-ring:rgba(93,86,164,.22);
+  --error:#B3261E; --success:#1D6B3A; --chip-ink:#3F3C55;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 1px 2px rgba(41,40,58,.05),0 10px 28px rgba(64,59,114,.08);
+  --f-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --f-text:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --wrap:1200px;
+  --header-h:84px;
+}

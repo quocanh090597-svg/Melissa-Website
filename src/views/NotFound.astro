@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, url, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = t(lang).notFound;
+---
+<Base lang={lang} page="404" title={n.title} description={n.desc} noindex>
+  <section class="band"><div class="wrap"><h1>{n.title}</h1><p class="lead" style="margin:16px 0 24px">{n.lead}</p><a class="btn btn-cta" href={url(lang, 'home')}>{n.back}</a></div></section>
+</Base>

@@ -1,0 +1,7 @@
+---
+import Rooms from '../../../views/Rooms.astro';
+import { langPaths, type Lang } from '../../../i18n';
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+---
+<Rooms lang={lang} />

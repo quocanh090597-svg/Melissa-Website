@@ -1,0 +1,11 @@
+---
+import RoomDetail from '../../../views/RoomDetail.astro';
+import { allRooms } from '../../../lib/rooms';
+import { OTHER_LANGS, type Lang } from '../../../i18n';
+export function getStaticPaths() {
+  return OTHER_LANGS.flatMap((lang) => allRooms.map((room) => ({ params: { lang, slug: room.slug }, props: { room } })));
+}
+const { room } = Astro.props;
+const lang = Astro.params.lang as Lang;
+---
+<RoomDetail lang={lang} room={room} />

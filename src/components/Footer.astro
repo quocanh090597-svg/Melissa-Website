@@ -1,0 +1,105 @@
+---
+import Icon from './Icon.astro';
+import hotel from '../data/hotel.json';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-lockup.png';
+import { t, url, fill, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const f = d.foot;
+const home = url(lang, 'home');
+---
+<svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48C180 20 360 12 560 30s420 44 620 30 220-34 260-40v92H0z" fill="#EAE8F5" opacity=".55"/><path d="M0 64c220-26 420-30 640-14s400 30 560 18 200-24 240-28v40H0z" fill="#EAE8F5"/></svg>
+<footer class="ft sea">
+  <div class="wrap ft-top">
+    <div class="fb">
+      <h2 class="fb-h">{f.fbH}</h2>
+      <p class="fb-p">{f.fbP}</p>
+      <a class="fb-btn" href={hotel.reviewUrl} target="_blank" rel="noopener" aria-label={f.reviewAria}>{f.fbBtn}</a>
+    </div>
+    <ul class="fct">
+      <li>
+        <span class="fi"><Icon name="phone" size={30} /></span>
+        <div><span class="lb">{f.hotline}</span>
+          <b><a class="ph-m" href={`tel:${hotel.phoneIntl}`}>{d.phoneDisplay}</a><a class="ph-d" href={hotel.zaloUrl} target="_blank" rel="noopener">{d.phoneDisplay}</a> / <a href={hotel.zaloUrl} target="_blank" rel="noopener">Zalo</a></b></div>
+      </li>
+      <li>
+        <span class="fi"><Icon name="mail" size={30} /></span>
+        <div><span class="lb">{f.email}</span><b><a href={`mailto:${hotel.email}`}>{hotel.email}</a></b></div>
+      </li>
+    </ul>
+    <div class="fs">
+      <h2 class="fs-h">{f.follow}</h2>
+      <div class="soc">
+        <a href={hotel.facebookUrl} target="_blank" rel="noopener" aria-label={`Facebook ${hotel.facebookHandle}`}><Icon name="facebook" size={24} /></a>
+        <a href={hotel.tiktokUrl} target="_blank" rel="noopener" aria-label={`TikTok ${hotel.tiktokHandle}`}><Icon name="tiktok" size={24} /></a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap ft-bot">
+    <div class="fid">
+      <a href={home} class="fbrand" aria-label={fill(d.common.homeAria, { name: d.hotelName })}>
+        <Image src={logo} alt="Melissa Hotel" height={56} densities={[1,2,3]} class="flogo" />
+      </a>
+      <a class="addr" href={hotel.mapsUrl} target="_blank" rel="noopener"><Icon name="pin" size={16} />{hotel.address}</a>
+    </div>
+    <div class="legal">
+      <p class="lg-id"><b>{hotel.legal.entity}</b><br />{f.legalRep}: {hotel.legal.representative}</p>
+      <div class="acc" role="note">
+        <Icon name="shield" size={22} />
+        <div>
+          <p class="acc-n">{f.accLabel}: <b translate="no">{hotel.legal.bankAccount}</b><span class="bk"> · {f.bankLabel} {hotel.legal.bank}</span></p>
+          <p class="acc-w">{f.accWarn}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<style>
+  .ft{padding-block:44px 28px}
+  .wave{display:block;width:100%;height:clamp(36px,6vw,80px);margin-bottom:-1px}
+  .ft-top{display:grid;gap:36px}
+  .fb-h,.fs-h{font-family:var(--f-text);font-size:19px;line-height:1.35;font-weight:700;margin:0 0 8px;color:var(--ink);text-wrap:balance}
+  .fb-p{margin:0 0 20px;color:var(--muted);max-width:42ch}
+  .fb-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:1.5px solid var(--violet);border-radius:999px;color:var(--violet);font-weight:600;font-size:15px;text-decoration:none;transition:background .2s,color .2s}
+  .fb-btn:hover{background:var(--violet);color:#fff}
+  .fct{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+  .fct li{display:flex;gap:16px;align-items:center}
+  .fi{flex:none;color:var(--violet-deep);line-height:0}
+  .lb{display:block;font-size:14px;color:var(--muted)}
+  .fct b{font-size:17px;font-weight:700;white-space:nowrap}
+  .fct div{min-width:0}
+  .fct a{color:var(--ink);text-decoration:none}
+  .fct a:hover{color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+  /* Điện thoại: bấm để gọi; máy tính: mở Zalo */
+  .ph-d{display:none}
+  @media (max-width:380px){.fct b{font-size:15.5px}}
+  .soc{display:flex;gap:14px;margin-top:6px}
+  .soc a{display:grid;place-items:center;width:52px;height:52px;border:1.5px solid var(--violet-deep);border-radius:50%;color:var(--violet-deep);transition:background .2s,color .2s}
+  .soc a:hover{background:var(--violet-deep);color:#fff}
+  .ft-bot{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:40px;padding-top:24px;border-top:1px solid rgba(64,59,114,.14)}
+  .fid{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;width:100%}
+  .fbrand{line-height:0}
+  .flogo{height:46px;width:auto;max-width:100%}
+  .addr{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px}
+  .addr:hover{color:var(--violet)}
+  .addr :global(svg){color:var(--violet);flex:none}
+  .legal{width:100%;display:grid;gap:16px}
+  .lg-id{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+  .lg-id b{color:var(--ink)}
+  .acc{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border:1.5px solid var(--violet);border-radius:14px;background:#fff;max-width:640px}
+  .acc :global(svg){color:var(--violet);flex:none;margin-top:2px}
+  .acc p{margin:0}
+  .acc-n{font-size:15px}
+  .acc-n b{font-size:18px;letter-spacing:.04em;color:var(--violet-deep);white-space:nowrap}
+  .acc-w{font-size:14px;font-weight:600;color:#9a2f2f;margin-top:4px;text-wrap:pretty}
+  @media (max-width:600px){.bk{display:block}}
+  @media (min-width:900px){
+    .ph-m{display:none}.ph-d{display:inline}
+    .ft-top{grid-template-columns:minmax(0,1fr) auto auto;column-gap:clamp(32px,5vw,80px);align-items:start}
+    .fct b{font-size:19px}
+    .legal{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:40px}
+    .acc{justify-self:end}
+  }
+</style>

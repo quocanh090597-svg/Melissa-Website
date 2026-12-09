@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+import RoomMedia from './RoomMedia.astro';
+import { roomImages, roomHighlights, roomName, roomBeds, type Room } from '../lib/rooms';
+import { t, url, fill, type Lang } from '../i18n';
+interface Props { room: Room; lang: Lang }
+const { room, lang } = Astro.props;
+const d = t(lang);
+const name = roomName(room, d);
+const beds = roomBeds(room, d);
+const img = roomImages(room.slug)[0];
+const href = url(lang, 'room', room.slug);
+---
+<article class="rc" data-guests={room.maxGuests}>
+  <a href={href} class="rc-img" tabindex="-1" aria-hidden="true"><RoomMedia img={img} alt={name} lang={lang} /></a>
+  <div class="rc-body">
+    <h3><a href={href}>{name}</a></h3>
+    <ul class="rc-facts">
+      <li><Icon name="users" size={18} />{fill(d.common.maxGuests, { n: room.maxGuests })}</li>
+      {beds && <li><Icon name="bed" size={18} />{beds}</li>}
+      <li><Icon name={room.balconies ? 'sun' : 'window'} size={18} />{roomHighlights(room, d)[0]}</li>
+    </ul>
+    <div class="rc-foot">
+      <span class="rc-price">{room.price ?? d.common.priceContact}</span>
+      <a class="rc-go" href={href} aria-label={fill(d.common.viewRoom, { name })}><Icon name="arrow" /></a>
+    </div>
+  </div>
+</article>
+<style>
+  .rc{background:var(--paper);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
+  .rc:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,24,22,.06),0 16px 36px rgba(16,24,22,.1)}
+  .rc-img{display:block;overflow:hidden}
+  .rc-body{padding:20px 20px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .rc h3 a{text-decoration:none}
+  .rc h3 a::after{content:'';position:absolute;inset:0}
+  .rc{position:relative}
+  .rc-facts{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}
+  .rc-facts li{display:flex;gap:8px;align-items:center}
+  .rc-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+  .rc-price{font-size:14px;font-weight:500}
+  .rc-go{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#fff;flex:none;transition:background-color .2s}
+  .rc:hover .rc-go{background:var(--cta)}
+</style>

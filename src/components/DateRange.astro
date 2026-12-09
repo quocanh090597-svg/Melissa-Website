@@ -1,0 +1,412 @@
+---
+// Chọn khoảng ngày nhận/trả phòng (lịch tự vẽ, thay cho ô date mặc định của trình duyệt).
+// Giá trị vẫn nằm trong 2 input ẩn name="in" / name="out" dạng yyyy-mm-dd,
+// nên script soạn tin nhắn và mọi tích hợp sau này không phải đổi.
+import Icon from './Icon.astro';
+import { t, LANG_META, type Lang } from '../i18n';
+interface Props { lang: Lang; variant?: 'bar' | 'form' }
+const { lang, variant = 'form' } = Astro.props;
+const d = t(lang);
+const weekStart = ['en', 'ja', 'ko'].includes(lang) ? 0 : 1;
+const str = { ...d.cal, checkIn: d.inquiry.checkIn, checkOut: d.inquiry.checkOut };
+---
+<div class={`dr dr-${variant}`} data-dr data-lang={LANG_META[lang].html} data-vi={lang === 'vi' ? '1' : undefined} data-wk={weekStart} data-str={JSON.stringify(str)}>
+  <input type="hidden" name="in" data-dr-in />
+  <input type="hidden" name="out" data-dr-out />
+  <button type="button" class="dr-f" data-dr-open="in" aria-haspopup="dialog" aria-expanded="false">
+    <span class="dr-l">{d.inquiry.checkIn}</span>
+    <span class="dr-v" data-dr-v><span class="dr-ph"><Icon name="calendar" size={18} />{d.cal.pick}</span></span>
+  </button>
+  <span class="dr-n" data-dr-n aria-hidden="true"></span>
+  <button type="button" class="dr-f" data-dr-open="out" aria-haspopup="dialog" aria-expanded="false">
+    <span class="dr-l">{d.inquiry.checkOut}</span>
+    <span class="dr-v" data-dr-v><span class="dr-ph"><Icon name="calendar" size={18} />{d.cal.pick}</span></span>
+  </button>
+</div>
+
+<style is:global>
+  /* ---------- Ô hiển thị ---------- */
+  .dr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1.5px solid var(--line);border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+  .dr:hover{border-color:#CFCBE0}
+  .dr.is-open{border-color:var(--violet);box-shadow:0 0 0 3px var(--focus-ring)}
+  .dr-f{all:unset;box-sizing:border-box;display:grid;gap:3px;align-content:center;min-height:64px;padding:9px 14px;cursor:pointer;border-radius:10px;position:relative;transition:background-color .2s}
+  .dr-f + .dr-n + .dr-f,.dr-f:last-child{padding-left:18px}
+  .dr-f:first-of-type::after{content:"";position:absolute;right:0;top:14px;bottom:14px;width:1px;background:var(--line)}
+  .dr-f:hover{background:var(--lavender-2)}
+  .dr-f:focus-visible{outline:2px solid var(--violet);outline-offset:-2px}
+  .dr-f.is-active{background:var(--lavender-2)}
+  .dr-f.is-active::before{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2.5px;border-radius:2px;background:var(--violet)}
+  .dr-l{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.01em}
+  .dr-v{display:flex;align-items:center;gap:9px;min-height:30px;color:var(--ink)}
+  .dr-ph{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:#8C88A3}
+  .dr-ph svg{color:var(--violet)}
+  .dr-d{font:500 29px/1 var(--f-display);color:var(--violet-deep);font-variant-numeric:lining-nums;min-width:1.15em}
+  .dr-mw{display:grid;line-height:1.2}
+  .dr-mw b{font-size:13.5px;font-weight:600;white-space:nowrap}
+  .dr-mw small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dr-n{position:absolute;left:50%;top:-11px;transform:translateX(-50%) scale(.8);opacity:0;padding:3px 10px;border-radius:999px;background:var(--violet);color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 4px 10px rgba(64,59,114,.25);transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.6,1)}
+  .dr-n.on{opacity:1;transform:translateX(-50%) scale(1)}
+  @media (max-width:420px){.dr-f{padding:9px 10px}.dr-f + .dr-n + .dr-f,.dr-f:last-child{padding-left:12px}.dr-d{font-size:26px}.dr-v{gap:7px}}
+
+  /* ---------- Lịch ---------- */
+  .drp{position:absolute;z-index:80;background:#fff;border-radius:20px;box-shadow:0 2px 6px rgba(41,40,58,.06),0 24px 60px rgba(41,40,58,.18);padding:18px 20px 16px;width:min(680px,calc(100vw - 24px));color:var(--ink);font-family:var(--f-text);opacity:0;transform:translateY(6px);transition:opacity .18s ease-out,transform .22s ease-out;visibility:hidden}
+  .drp.on{opacity:1;transform:none;visibility:visible}
+  .drp-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;margin-bottom:6px}
+  .drp-step{display:flex;align-items:center;gap:10px;font:500 17px/1.3 var(--f-display);color:var(--violet-deep)}
+  .drp-dots{display:inline-flex;gap:5px}
+  .drp-dots i{width:22px;height:4px;border-radius:2px;background:var(--lavender);transition:background-color .2s}
+  .drp-dots i.on{background:var(--violet)}
+  .drp-nav{display:flex;gap:6px}
+  .drp-btn{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s}
+  .drp-btn:hover:not([disabled]){border-color:var(--violet);background:var(--lavender-2)}
+  .drp-btn[disabled]{opacity:.35;cursor:default}
+  .drp-btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  .drp-btn svg{transform:rotate(90deg)}
+  .drp-btn.nx svg{transform:rotate(-90deg)}
+  .drp-x{display:none}
+  .drp-ms{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .drp-ms.slide{animation:drpIn .26s ease-out}
+  @keyframes drpIn{from{opacity:.2;transform:translateX(var(--dx,12px))}to{opacity:1;transform:none}}
+  .drp-m h3{font:500 16px/1 var(--f-display);text-align:center;margin:4px 0 12px;color:var(--ink)}
+  .drp-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px}
+  .drp-w{font-size:11.5px;font-weight:600;color:#8C88A3;text-align:center;padding-bottom:8px;text-transform:uppercase;letter-spacing:.02em}
+  .drp-w.we{color:var(--sand-ink)}
+  .drp-c{position:relative;height:42px}
+  .drp-c.rg::before,.drp-c.rs::before,.drp-c.re::before,.drp-c.pv::before{content:"";position:absolute;top:2px;bottom:2px;left:0;right:0;background:var(--lavender)}
+  .drp-c.rs::before{left:50%}
+  .drp-c.re::before{right:50%}
+  .drp-c.rs.re::before{display:none}
+  .drp-c.pv::before{background:var(--lavender-2)}
+  .drp-c.pv.pve::before{right:50%}
+  .drp-d{all:unset;box-sizing:border-box;position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;margin:2px auto 0;border-radius:50%;font-size:14.5px;font-weight:500;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .12s,color .12s,transform .18s}
+  .drp-d.we{color:var(--sand-ink)}
+  .drp-d:hover:not([disabled]){background:#fff;box-shadow:inset 0 0 0 1.5px var(--violet)}
+  .drp-d:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+  .drp-d[disabled]{color:#C8C5D5;cursor:default;text-decoration:line-through;text-decoration-color:rgba(200,197,213,.7)}
+  .drp-d.td::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--violet)}
+  .drp-d.sel{background:var(--violet);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(93,86,164,.35);animation:drpPop .22s ease-out}
+  .drp-d.sel.td::after{background:#fff}
+  .drp-d.sel:hover{background:var(--violet-deep)}
+  @keyframes drpPop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .drp-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .drp-sum{font-size:14px;color:var(--muted);min-height:20px}
+  .drp-sum b{color:var(--ink);font-weight:600}
+  .drp-sum .nt{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--lavender);color:var(--violet-deep);font-weight:600;font-size:12.5px}
+  .drp-act{display:flex;gap:8px;flex-shrink:0}
+  .drp-clr{all:unset;cursor:pointer;padding:0 14px;min-height:42px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;color:var(--muted);border-radius:10px}
+  .drp-clr:hover{color:var(--ink);background:var(--lavender-2)}
+  .drp-ok{all:unset;cursor:pointer;padding:0 22px;min-height:42px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;color:#fff;background:var(--violet);border-radius:10px;transition:background-color .15s}
+  .drp-ok:hover{background:var(--violet-deep)}
+  .drp-clr:focus-visible,.drp-ok:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  .drp-bd{display:none}
+
+  /* Điện thoại: bảng trượt từ dưới lên, một tháng */
+  @media (max-width:719px){
+    .drp{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;opacity:1;max-height:92vh;overflow:auto}
+    .drp.on{transform:none}
+    .drp::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#D9D6E5;margin:0 auto 8px}
+    .drp-ms{grid-template-columns:1fr}
+    .drp-ms .drp-m + .drp-m{display:none}
+    .drp-c{height:46px}
+    .drp-d{width:42px;height:42px;font-size:15.5px}
+    .drp-x{display:grid}
+    .drp-dots{display:none}
+    .drp-step{font-size:15.5px}
+    .drp-nav{gap:4px}
+    .drp-btn{width:38px;height:38px}
+    .drp-bd{display:block;position:fixed;inset:0;z-index:79;background:rgba(41,40,58,.38);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+    .drp-bd.on{opacity:1;visibility:visible}
+    .drp-ft{flex-wrap:wrap}
+    .drp-sum{flex:1 1 100%}
+    .drp-act{flex:1 1 100%}
+    .drp-ok{flex:1;justify-content:center;min-height:48px}
+    .drp-clr{min-height:48px}
+  }
+  @media (prefers-reduced-motion:reduce){.drp,.drp-n,.dr-n,.drp-d,.drp-bd{transition:none!important;animation:none!important}.drp-ms.slide,.drp-d.sel{animation:none}}
+</style>
+
+<script>
+  type Str = Record<string, string>;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const VI_WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const VI_WDL = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const ICON_CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const ICON_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = matchMedia('(max-width: 719px)');
+
+  document.querySelectorAll<HTMLElement>('[data-dr]').forEach((root, idx) => {
+    const S = JSON.parse(root.dataset.str!) as Str;
+    const lang = root.dataset.lang!;
+    const isVi = !!root.dataset.vi;
+    const wk = Number(root.dataset.wk);
+    const inEl = root.querySelector<HTMLInputElement>('[data-dr-in]')!;
+    const outEl = root.querySelector<HTMLInputElement>('[data-dr-out]')!;
+    const [bIn, bOut] = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dr-open]'));
+    const [vIn, vOut] = Array.from(root.querySelectorAll<HTMLElement>('[data-dr-v]'));
+    const phHTML = vIn.innerHTML;
+    const badge = root.querySelector<HTMLElement>('[data-dr-n]')!;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const maxD = new Date(today.getFullYear(), today.getMonth() + 18, 0);
+    const pr = new Intl.PluralRules(lang);
+    const nightsTxt = (n: number) => { const c = pr.select(n); return `${n} ${c === 'one' ? S.night : c === 'few' ? S.nights : c === 'many' ? S.nightsMany : S.nights}`; };
+    const fMonthShort = new Intl.DateTimeFormat(lang, { month: 'short' });
+    const fWd = new Intl.DateTimeFormat(lang, { weekday: 'long' });
+    const fWdShort = new Intl.DateTimeFormat(lang, { weekday: 'short' });
+    const fWdNarrow = new Intl.DateTimeFormat(lang, { weekday: lang.startsWith('zh') || lang === 'ja' || lang === 'ko' ? 'narrow' : 'short' });
+    const fMonthYear = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' });
+    const fFull = new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const fSum = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short' });
+    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+    const monthTitle = (d: Date) => isVi ? `Tháng ${d.getMonth() + 1}, ${d.getFullYear()}` : cap(fMonthYear.format(d));
+    const sumTxt = (d: Date) => isVi ? `${VI_WD[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}` : fSum.format(d);
+    const wdHead = (i: number) => { const d = new Date(2024, 0, 7 + i); return isVi ? VI_WD[i] : fWdNarrow.format(d).replace('.', ''); };
+
+    let start: Date | null = null, end: Date | null = null, hover: Date | null = null;
+    let mode: 'in' | 'out' = 'in';
+    let view = new Date(today.getFullYear(), today.getMonth(), 1);
+    let focusDate: Date | null = null;
+    let pop: HTMLElement | null = null, bd: HTMLElement | null = null;
+
+    const read = () => {
+      start = inEl.value ? parse(inEl.value) : null;
+      end = outEl.value ? parse(outEl.value) : null;
+    };
+    const showVal = (el: HTMLElement, d: Date | null) => {
+      if (!d) { el.innerHTML = phHTML; return; }
+      const m = isVi ? `Tháng ${d.getMonth() + 1}` : cap(fMonthShort.format(d));
+      const w = isVi ? VI_WDL[d.getDay()] : cap(fWd.format(d));
+      el.innerHTML = `<span class="dr-d">${d.getDate()}</span><span class="dr-mw"><b>${m}</b><small>${w}</small></span>`;
+    };
+    const nights = () => (start && end ? Math.round((end.getTime() - start.getTime()) / 864e5) : 0);
+    const paint = () => {
+      showVal(vIn, start); showVal(vOut, end);
+      const n = nights();
+      badge.textContent = n > 0 ? nightsTxt(n) : '';
+      badge.classList.toggle('on', n > 0);
+      bIn.setAttribute('aria-label', `${S.checkIn}: ${start ? fFull.format(start) : S.pick}`);
+      bOut.setAttribute('aria-label', `${S.checkOut}: ${end ? fFull.format(end) : S.pick}`);
+    };
+    const commit = () => {
+      inEl.value = start ? iso(start) : '';
+      outEl.value = end ? iso(end) : '';
+      paint();
+      inEl.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    // Giá trị bị đặt từ bên ngoài (vd. thanh hỏi nhanh đẩy xuống form) -> vẽ lại
+    root.closest('form')?.addEventListener('input', (e) => { if (e.target === inEl) return; read(); paint(); });
+    root.closest('form')?.addEventListener('reset', () => setTimeout(() => { read(); paint(); }));
+
+    const build = () => {
+      pop = document.createElement('div');
+      pop.className = 'drp';
+      pop.id = `drp-${idx}`;
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-modal', 'false');
+      pop.innerHTML = `
+        <div class="drp-hd">
+          <p class="drp-step"><span class="drp-dots"><i></i><i></i></span><span data-step></span></p>
+          <div class="drp-nav">
+            <button type="button" class="drp-btn pv" data-pv aria-label="${S.prev}">${ICON_CHEV}</button>
+            <button type="button" class="drp-btn nx" data-nx aria-label="${S.next}">${ICON_CHEV}</button>
+            <button type="button" class="drp-btn drp-x" data-x aria-label="${S.close}">${ICON_X}</button>
+          </div>
+        </div>
+        <div class="drp-ms" data-ms></div>
+        <div class="drp-ft">
+          <p class="drp-sum" data-sum aria-live="polite"></p>
+          <div class="drp-act"><button type="button" class="drp-clr" data-clr>${S.clear}</button><button type="button" class="drp-ok" data-ok>${S.done}</button></div>
+        </div>`;
+      bd = document.createElement('div');
+      bd.className = 'drp-bd';
+      document.body.append(bd, pop);
+      bIn.setAttribute('aria-controls', pop.id); bOut.setAttribute('aria-controls', pop.id);
+
+      pop.querySelector('[data-pv]')!.addEventListener('click', () => go(-1));
+      pop.querySelector('[data-nx]')!.addEventListener('click', () => go(1));
+      pop.querySelector('[data-x]')!.addEventListener('click', () => close(true));
+      pop.querySelector('[data-ok]')!.addEventListener('click', () => close(true));
+      pop.querySelector('[data-clr]')!.addEventListener('click', () => { start = end = null; mode = 'in'; commit(); render(); });
+      bd.addEventListener('click', () => close(false));
+      const ms = pop.querySelector<HTMLElement>('[data-ms]')!;
+      ms.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+        if (b && !b.disabled) pick(parse(b.dataset.d!));
+      });
+      ms.addEventListener('mouseover', (e) => {
+        if (mode !== 'out' || !start) return;
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+        const h = b && !b.disabled ? parse(b.dataset.d!) : null;
+        if (String(h) !== String(hover)) { hover = h; render(false); }
+      });
+      ms.addEventListener('mouseleave', () => { if (hover) { hover = null; render(false); } });
+      ms.addEventListener('keydown', onKey);
+      pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } });
+    };
+
+    const monthsShown = () => (mobile.matches ? 1 : 2);
+    const canPrev = () => view > new Date(today.getFullYear(), today.getMonth(), 1);
+    const canNext = () => new Date(view.getFullYear(), view.getMonth() + monthsShown(), 1) <= maxD;
+    const go = (dir: number, keepFocus = false) => {
+      if (dir < 0 && !canPrev()) return;
+      if (dir > 0 && !canNext()) return;
+      view = new Date(view.getFullYear(), view.getMonth() + dir, 1);
+      const ms = pop!.querySelector<HTMLElement>('[data-ms]')!;
+      ms.style.setProperty('--dx', dir > 0 ? '14px' : '-14px');
+      ms.classList.remove('slide'); void ms.offsetWidth; if (!reduce.matches) ms.classList.add('slide');
+      if (!keepFocus) focusDate = null;
+      render();
+    };
+
+    const monthHTML = (m: Date) => {
+      const y = m.getFullYear(), mo = m.getMonth();
+      const first = new Date(y, mo, 1);
+      const lead = (first.getDay() - wk + 7) % 7;
+      const dim = new Date(y, mo + 1, 0).getDate();
+      let h = `<div class="drp-m"><h3>${monthTitle(first)}</h3><div class="drp-g" role="grid" aria-label="${monthTitle(first)}">`;
+      for (let i = 0; i < 7; i++) { const wd = (wk + i) % 7; h += `<span class="drp-w${wd === 0 || wd === 6 ? ' we' : ''}" aria-hidden="true">${wdHead(wd)}</span>`; }
+      for (let i = 0; i < lead; i++) h += '<span class="drp-c"></span>';
+      const pvEnd = mode === 'out' && start && !end && hover && hover > start ? hover : null;
+      const fd = focusDate ?? (mode === 'out' ? (end ?? (start ? addDays(start, 1) : today)) : (start ?? today));
+      for (let day = 1; day <= dim; day++) {
+        const dt = new Date(y, mo, day);
+        const t = dt.getTime();
+        const off = dt < today || dt > maxD || (mode === 'out' && start && !end ? false : false);
+        const isS = !!start && t === start.getTime();
+        const isE = !!end && t === end.getTime();
+        const inR = !!start && !!end && dt > start && dt < end;
+        const inPv = !!pvEnd && dt > start! && dt <= pvEnd;
+        const wd = dt.getDay();
+        let c = 'drp-c';
+        if (inR) c += ' rg';
+        if (isS && end) c += ' rs';
+        else if (isS && pvEnd) c += ' rs pv';
+        if (isE) c += ' re';
+        if (inPv) c += ' pv' + (t === pvEnd!.getTime() ? ' pve' : '');
+        let b = 'drp-d';
+        if (wd === 0 || wd === 6) b += ' we';
+        if (t === today.getTime()) b += ' td';
+        if (isS || isE) b += ' sel';
+        const tab = t === fd.getTime() ? '0' : '-1';
+        const lbl = fFull.format(dt) + (t === today.getTime() ? ` (${S.today})` : '');
+        h += `<span class="${c}" role="gridcell"><button type="button" class="${b}" data-d="${iso(dt)}" tabindex="${tab}" aria-label="${lbl}" aria-pressed="${isS || isE}"${off ? ' disabled' : ''}>${day}</button></span>`;
+      }
+      return h + '</div></div>';
+    };
+
+    const render = (full = true) => {
+      if (!pop) return;
+      const ms = pop.querySelector<HTMLElement>('[data-ms]')!;
+      const focused = pop.contains(document.activeElement) && (document.activeElement as HTMLElement).dataset.d;
+      let h = '';
+      for (let i = 0; i < monthsShown(); i++) h += monthHTML(new Date(view.getFullYear(), view.getMonth() + i, 1));
+      ms.innerHTML = h;
+      if (focused && focusDate) ms.querySelector<HTMLElement>(`[data-d="${iso(focusDate)}"]`)?.focus();
+      if (!full) return;
+      pop.querySelector<HTMLElement>('[data-step]')!.textContent = mode === 'in' ? S.stepIn : S.stepOut;
+      pop.setAttribute('aria-label', mode === 'in' ? S.stepIn : S.stepOut);
+      const dots = pop.querySelectorAll('.drp-dots i');
+      dots[0].classList.add('on'); dots[1].classList.toggle('on', mode === 'out' || !!end);
+      (pop.querySelector('[data-pv]') as HTMLButtonElement).disabled = !canPrev();
+      (pop.querySelector('[data-nx]') as HTMLButtonElement).disabled = !canNext();
+      const sum = pop.querySelector<HTMLElement>('[data-sum]')!;
+      sum.innerHTML = start
+        ? `<b>${sumTxt(start)}</b> → <b>${end ? sumTxt(end) : '…'}</b>${nights() ? `<span class="nt">${nightsTxt(nights())}</span>` : ''}`
+        : '';
+      bIn.classList.toggle('is-active', mode === 'in'); bOut.classList.toggle('is-active', mode === 'out');
+    };
+
+    const pick = (d: Date) => {
+      focusDate = d;
+      if (mode === 'in' || !start || d <= start) {
+        start = d;
+        if (end && end <= d) end = null;
+        mode = 'out'; hover = null;
+        commit(); render();
+        return;
+      }
+      end = d; hover = null;
+      commit(); render();
+      setTimeout(() => close(true), reduce.matches ? 0 : 320);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-d]');
+      if (!b) return;
+      const cur = parse(b.dataset.d!);
+      const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      let nd: Date | null = null;
+      if (e.key in step) nd = addDays(cur, step[e.key]);
+      else if (e.key === 'PageUp') nd = new Date(cur.getFullYear(), cur.getMonth() - 1, cur.getDate());
+      else if (e.key === 'PageDown') nd = new Date(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+      else if (e.key === 'Home') nd = addDays(cur, -((cur.getDay() - wk + 7) % 7));
+      else if (e.key === 'End') nd = addDays(cur, 6 - ((cur.getDay() - wk + 7) % 7));
+      if (!nd) return;
+      e.preventDefault();
+      if (nd < today) nd = new Date(today);
+      if (nd > maxD) nd = new Date(maxD);
+      focusDate = nd;
+      if (mode === 'out' && start && !end) hover = nd > start ? nd : null;
+      const last = new Date(view.getFullYear(), view.getMonth() + monthsShown(), 0);
+      if (nd < view) { view = new Date(nd.getFullYear(), nd.getMonth(), 1); }
+      else if (nd > last) { view = new Date(nd.getFullYear(), nd.getMonth() - monthsShown() + 1, 1); }
+      render();
+      pop!.querySelector<HTMLElement>(`[data-d="${iso(nd)}"]`)?.focus();
+    };
+
+    const place = () => {
+      if (!pop || mobile.matches) { if (pop) { pop.style.left = ''; pop.style.top = ''; } return; }
+      const r = root.getBoundingClientRect();
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      const left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
+      const below = innerHeight - r.bottom, above = r.top;
+      const top = below < h + 16 && above > below ? r.top - h - 10 : r.bottom + 10;
+      pop.style.left = `${left + scrollX}px`;
+      pop.style.top = `${top + scrollY}px`;
+    };
+
+    let opener: HTMLElement | null = null;
+    const onDoc = (e: Event) => {
+      const tg = e.target as Node;
+      if (pop && !pop.contains(tg) && !root.contains(tg)) close(false);
+    };
+    const open = (m: 'in' | 'out', from: HTMLElement) => {
+      if (!pop) build();
+      read();
+      mode = m === 'out' && !start ? 'in' : m;
+      opener = from; hover = null; focusDate = null;
+      const anchor = mode === 'out' ? (end ?? (start ? addDays(start, 1) : today)) : (start ?? today);
+      view = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+      if (!mobile.matches && mode === 'out' && start && anchor.getMonth() !== start.getMonth()) view = new Date(start.getFullYear(), start.getMonth(), 1);
+      render();
+      root.classList.add('is-open');
+      bIn.setAttribute('aria-expanded', 'true'); bOut.setAttribute('aria-expanded', 'true');
+      place();
+      requestAnimationFrame(() => { pop!.classList.add('on'); bd!.classList.add('on'); });
+      if (mobile.matches) document.documentElement.style.overflow = 'hidden';
+      setTimeout(() => pop!.querySelector<HTMLElement>('[data-d][tabindex="0"]')?.focus({ preventScroll: true }), 60);
+      document.addEventListener('pointerdown', onDoc, true);
+      addEventListener('resize', onResize);
+    };
+    const close = (refocus: boolean) => {
+      if (!pop || !pop.classList.contains('on')) return;
+      pop.classList.remove('on'); bd!.classList.remove('on');
+      root.classList.remove('is-open');
+      bIn.classList.remove('is-active'); bOut.classList.remove('is-active');
+      bIn.setAttribute('aria-expanded', 'false'); bOut.setAttribute('aria-expanded', 'false');
+      document.documentElement.style.overflow = '';
+      document.removeEventListener('pointerdown', onDoc, true);
+      removeEventListener('resize', onResize);
+      if (refocus) opener?.focus({ preventScroll: true });
+    };
+    const onResize = () => { render(); place(); };
+
+    bIn.addEventListener('click', () => (pop?.classList.contains('on') && mode === 'in' ? close(false) : open('in', bIn)));
+    bOut.addEventListener('click', () => (pop?.classList.contains('on') && mode === 'out' ? close(false) : open('out', bOut)));
+    read(); paint();
+  });
+</script>

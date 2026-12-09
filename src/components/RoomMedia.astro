@@ -1,0 +1,16 @@
+---
+import { imgFormats } from '../lib/img';
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { t, fill, type Lang } from '../i18n';
+interface Props { img?: ImageMetadata; alt: string; ratio?: string; sizes?: string; eager?: boolean; lang: Lang }
+const { lang, img, alt, ratio = '4 / 3', sizes = '(min-width: 900px) 33vw, 100vw', eager = false } = Astro.props;
+const d = t(lang);
+---
+{img ? (
+  <Picture src={img} alt={alt} {...imgFormats} widths={[480, 800, 1200]} sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined}
+    style={`aspect-ratio:${ratio};object-fit:cover;width:100%;height:auto`} />
+) : (
+  <div class="ph" style={`aspect-ratio:${ratio}`} role="img" aria-label={fill(d.common.photoSoonAlt, { alt })}><span>{d.common.photoSoon}</span></div>
+)}

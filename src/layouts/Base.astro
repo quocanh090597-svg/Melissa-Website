@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import hotel from '../data/hotel.json';
+import { LOCALES, LANG_META, DEFAULT_LANG, t, url, type Lang, type PageKey } from '../i18n';
+
+interface Props { title: string; description: string; image?: string; lang: Lang; page: PageKey; slug?: string; noindex?: boolean }
+const { title, description, image, lang, page, slug, noindex } = Astro.props;
+const d = t(lang);
+const meta = LANG_META[lang];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title === d.hotelName ? title : `${title} | ${d.hotelName}`;
+const alternates = page === '404' ? [] : LOCALES.map((l) => ({ l, href: new URL(url(l, page, slug), Astro.site).href }));
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Hotel',
+  name: d.hotelName,
+  telephone: hotel.phoneIntl,
+  email: hotel.email,
+  sameAs: [hotel.facebookUrl, hotel.tiktokUrl],
+  url: new URL(url(lang, 'home'), Astro.site).href,
+  inLanguage: meta.html,
+  address: { '@type': 'PostalAddress', streetAddress: '25/1 Thùy Vân', addressLocality: 'Vũng Tàu', addressCountry: 'VN' },
+  amenityFeature: hotel.facilities.map((f) => ({ '@type': 'LocationFeatureSpecification', name: d.facilities[f.id]?.[0], value: true })),
+};
+// Font theo ngôn ngữ: Fraunces/Be Vietnam Pro không có chữ Hán, Hangul, Kana, Kirin.
+const FONTS: Partial<Record<Lang, string>> = {
+  zh: 'family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600',
+  ja: 'family=Noto+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@500;600',
+  ko: 'family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;600',
+  ru: 'family=Inter:wght@400;500;600&family=Lora:wght@500;600',
+};
+const extraFont = FONTS[lang];
+---
+<!doctype html>
+<html lang={meta.html} data-lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <link rel="canonical" href={canonical} />
+  {alternates.map((a) => <link rel="alternate" hreflang={LANG_META[a.l].html} href={a.href} />)}
+  {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.l === DEFAULT_LANG)!.href} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={meta.og} />
+  {LOCALES.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={LANG_META[l].og} />)}
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {image && <meta property="og:image" content={new URL(image, Astro.site).href} />}
+  <meta name="theme-color" content="#5D56A4" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,50,0&display=swap" />
+  {extraFont && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${extraFont}&display=swap`} />}
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">{d.common.skip}</a>
+  <Header lang={lang} page={page} slug={slug} />
+  <main id="main"><slot /></main>
+  <Footer lang={lang} />
+  <ActionBar lang={lang} />
+  <style is:global>
+    .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:#fff;padding:10px 14px;border-radius:8px}
+    .skip:focus{left:8px}
+    @media (max-width:899px){body{padding-bottom:76px}}
+    /* Font cho chữ không phải Latin */
+    html[data-lang=zh]{--f-text:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--f-display:'Noto Serif SC','Songti SC',serif}
+    html[data-lang=ja]{--f-text:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;--f-display:'Noto Serif JP','Hiragino Mincho ProN',serif}
+    html[data-lang=ko]{--f-text:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--f-display:'Noto Serif KR',serif}
+    html[data-lang=ru]{--f-text:'Inter',system-ui,sans-serif;--f-display:'Lora',Georgia,serif}
+    html[data-lang=zh] :is(h1,h2,h3),html[data-lang=ja] :is(h1,h2,h3),html[data-lang=ko] :is(h1,h2,h3){letter-spacing:0;line-height:1.3;text-wrap:balance}
+    html[data-lang=zh],html[data-lang=ja]{line-break:strict}
+    html[data-lang=ko] :is(h1,h2,h3,p,li){word-break:keep-all;overflow-wrap:anywhere}
+    html[data-lang=zh] .kicker,html[data-lang=ja] .kicker,html[data-lang=ko] .kicker{letter-spacing:.06em}
+  </style>
+</body>
+</html>

@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import RoomCard from '../components/RoomCard.astro';
+import { allRooms } from '../lib/rooms';
+import { t, fill, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const r = d.rooms;
+const filters = [
+  { v: 'all', l: r.fAll }, { v: '2', l: r.f2 }, { v: '4', l: r.f4 }, { v: '6', l: r.f6 },
+];
+---
+<Base lang={lang} page="rooms" title={r.title} description={fill(r.metaDesc, { n: allRooms.length, name: d.hotelName })}>
+  <section class="band top">
+    <div class="wrap">
+      <p class="kicker">{r.kicker}</p>
+      <h1>{fill(r.h1, { n: allRooms.length })}</h1>
+      <p class="lead">{r.lead}</p>
+      <div class="flt" role="group" aria-label={r.filterAria}>
+        {filters.map((f, i) => <button type="button" data-f={f.v} aria-pressed={i === 0 ? 'true' : 'false'}>{f.l}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-count data-tpl={r.showing}></p>
+      <div class="grid">{allRooms.map((x) => <RoomCard room={x} lang={lang} />)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .top{padding-top:clamp(32px,5vw,64px)}
+  .top .lead{margin:16px 0 28px}
+  .flt{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:28px;scrollbar-width:none}
+  .flt button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:500 15px var(--f-text);color:var(--ink);cursor:pointer;transition:background-color .2s,border-color .2s}
+  .flt button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+  .grid{display:grid;gap:20px}
+  @media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+  .grid :global(.rc[hidden]){display:none}
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-f]');
+  const cards = document.querySelectorAll<HTMLElement>('.grid .rc');
+  const live = document.querySelector('[data-count]');
+  const ranges: Record<string, [number, number]> = { all: [0, 99], '2': [1, 2], '4': [3, 4], '6': [5, 6] };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const [lo, hi] = ranges[b.dataset.f!];
+    let n = 0;
+    cards.forEach((c) => { const g = Number(c.dataset.guests); const show = g >= lo && g <= hi; c.hidden = !show; if (show) n++; });
+    if (live) live.textContent = (live.dataset.tpl ?? '').replace('{n}', String(n));
+  }));
+</script>
